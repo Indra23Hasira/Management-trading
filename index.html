@@ -81,6 +81,10 @@
   .fund-hint{font-size:12px; color:var(--text-secondary); line-height:1.5; margin:12px 0;}
   .fund-pillar{background:var(--surface-2); border-radius:8px; padding:10px 12px; margin-bottom:8px;}
   .fund-pillar-head{display:flex; justify-content:space-between; font-size:12px; font-weight:600; margin-bottom:6px;}
+  .bank-table{width:100%; border-collapse:collapse; font-size:12px; font-family:var(--mono);}
+  .bank-table th{font-family:var(--sans); font-weight:600; color:var(--text-secondary); text-align:left; padding:6px 6px; border-bottom:1px solid var(--border);}
+  .bank-table td{padding:6px 6px; border-bottom:1px solid var(--border);}
+  .bank-pick{background:none; border:none; padding:0; color:var(--text); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer;}
   .fund-metric{display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-secondary); padding:3px 0;}
   .fund-metric .val{font-family:var(--mono); color:var(--text-primary); white-space:nowrap;}
   .fund-dots{font-family:var(--mono); letter-spacing:1px;}
@@ -345,6 +349,13 @@
     <div id="fund-result-box" style="display:none;"></div>
 
     <div class="card">
+      <details id="bank-compare-details">
+        <summary class="fund-summary">Perbandingan bank &amp; suku bunga</summary>
+        <div id="bank-compare-box" style="margin-top:10px;"></div>
+      </details>
+    </div>
+
+    <div class="card">
       <details id="fund-manual-details">
         <summary class="fund-summary">Input laporan kuartal (dari Stockbit)</summary>
         <p class="fund-hint">Isi angka <b>per kuartal</b> (tampilan Quarterly di Stockbit), bukan kumulatif tahun berjalan. Kosongkan yang tidak ada. Angka yang kamu isi diprioritaskan di atas data Yahoo untuk kuartal yang sama.</p>
@@ -377,8 +388,9 @@
           <div class="field"><label>Total ekuitas</label><input type="number" id="fm-eq" step="any" inputmode="decimal"></div>
           <div class="field"><label>Total liabilitas</label><input type="number" id="fm-liab" step="any" inputmode="decimal"></div>
         </div>
-        <p class="fund-hint" style="margin-top:4px;">Khusus bank (dalam %):</p>
-        <div class="field-row" style="grid-template-columns:1fr 1fr 1fr;">
+        <p class="fund-hint" style="margin-top:4px;">Khusus bank (dalam %). Untuk 11 bank di tabel perbandingan sudah ada data bawaan, isi hanya kalau mau menimpa:</p>
+        <div class="field-row" style="grid-template-columns:1fr 1fr;">
+          <div class="field"><label>CASA</label><input type="number" id="fm-casa" step="any" inputmode="decimal"></div>
           <div class="field"><label>CAR</label><input type="number" id="fm-car" step="any" inputmode="decimal"></div>
           <div class="field"><label>NPL gross</label><input type="number" id="fm-npl" step="any" inputmode="decimal"></div>
           <div class="field"><label>LDR</label><input type="number" id="fm-ldr" step="any" inputmode="decimal"></div>
@@ -2559,6 +2571,70 @@ const FUND_KOMODITAS = ['ADRO','AADI','ADMR','PTBA','ITMG','HRUM','INDY','MEDC',
 const FUND_KIND_LABEL = { umum:'Umum', bank:'Bank', komoditas:'Komoditas / Siklikal' };
 const FUND_UNIT = { penuh:1, juta:1e6, miliar:1e9, triliun:1e12 };
 
+// ==================== DATA BANK BAWAAN ====================
+// Diperbarui per kuartal oleh Claude dari laporan/rilis kinerja bank (minta: "update data bank").
+// casa = (giro + tabungan) / total DPK. Bank syariah: npl = NPF, ldr = FDR.
+// asOf: field yang periodenya beda dari period. calc: field yang dihitung dari angka nominal.
+const BANK_DATA = {
+  period: '2026-09-30',
+  updated: '2026-12-08',
+  biRate: { level: 6.00, dir: 'naik', date: '2026-11-18', note: 'BI naik 25 bps ke 6,00% (RDG 17–18 Nov 2026), setelah empat bulan menahan.' },
+  banks: {
+    BBCA: { name:'Bank Central Asia', kbmi:4, casa:84.8, car:27.5, npl:1.8, ldr:81.7, calc:['casa','ldr'] },
+    BBRI: { name:'Bank Rakyat Indonesia', kbmi:4, casa:70.0, car:23.0, npl:3.07, ldr:87.8, note:'NPL konsolidasi; LDR bank saja. Biaya dana bank saja turun ke 2,6%.' },
+    BMRI: { name:'Bank Mandiri', kbmi:4, casa:70.6, car:18.4, npl:0.98, ldr:91.7, calc:['ldr'], note:'CAR paling tipis di antara bank besar, target manajemen 18–19%. CASA turun dari 76,6% setahun lalu.' },
+    BBNI: { name:'Bank Negara Indonesia', kbmi:4, casa:65.2, car:19.2, npl:1.9, ldr:87.9, calc:['casa'], note:'Kredit tumbuh 22% YoY, biaya dana naik ke 3,16% (Q2: 2,63%).' },
+    BBTN: { name:'Bank Tabungan Negara', kbmi:3, casa:50.7, car:19.0, npl:2.9, ldr:97.9, note:'CASA naik dari 47,2%. LDR mendekati batas atas.' },
+    BRIS: { name:'Bank Syariah Indonesia', kbmi:3, syariah:true, casa:65.7, car:20.84, npl:1.80, ldr:90.04, note:'Syariah: NPL = NPF, LDR = FDR. Target naik ke KBMI 4 paling lambat 2030.' },
+    BNGA: { name:'CIMB Niaga', kbmi:3, casa:72.0, car:23.7, npl:1.81, ldr:87.7, note:'Modal inti termasuk yang paling dekat ke ambang KBMI 4.' },
+    NISP: { name:'OCBC (NISP)', kbmi:3, casa:55.1, car:23.7, npl:2.0, ldr:77.5, note:'CASA turun dari 60,5% di Juni 2026. LCR 252,7%, sangat likuid.' },
+    BDMN: { name:'Bank Danamon', kbmi:3, casa:43.8, car:22.3, npl:1.7, ldr:99.2, asOf:{ casa:'2026-03-31', car:'2026-06-30', ldr:'2026-03-31' }, note:'LDR bank saja; versi Fitch konsolidasi 127% karena anak usaha (Adira, Home Credit). Integrasi dengan MUFG Indonesia ditargetkan efektif 2027.' },
+    ARTO: { name:'Bank Jago', kbmi:2, casa:53.0, car:27.5, npl:0.9, ldr:96.5, calc:['ldr'], note:'Bank digital. NPL naik dari 0,4% setahun lalu.' },
+    BBHI: { name:'Allo Bank', kbmi:2, casa:22.2, car:null, npl:1.73, ldr:139.3, calc:['casa','ldr'], asOf:{ npl:'2026-06-30' }, note:'DPK turun 25% YoY karena deposito menyusut; LDR sempat 180% di Agustus, target balik ke 95–100%. CAR Q3 belum ditemukan.' }
+  }
+};
+const BANK_RATE_KEY = 'mt_bank_rate_dir';
+function bankRateDir(){
+  let v = null;
+  try{ v = localStorage.getItem(BANK_RATE_KEY); }catch(e){}
+  return ['naik','stabil','turun'].includes(v) ? { dir:v, custom:true } : { dir:BANK_DATA.biRate.dir, custom:false };
+}
+function bankSetRateDir(v){
+  try{ if(v) localStorage.setItem(BANK_RATE_KEY, v); else localStorage.removeItem(BANK_RATE_KEY); }catch(e){}
+}
+function bankKbmiText(k){
+  return ({1:'KBMI 1 (modal inti < Rp6 T)', 2:'KBMI 2 (Rp6–14 T)', 3:'KBMI 3 (Rp14–70 T)', 4:'KBMI 4 (> Rp70 T, bank jumbo)'})[k] || '-';
+}
+function bankCasaTier(casa){ return casa == null ? null : casa >= 60 ? 'tinggi' : casa >= 45 ? 'sedang' : 'rendah'; }
+function bankRateNote(casa, dir){
+  const t = bankCasaTier(casa);
+  if(!t) return 'CASA belum diketahui, jadi dampak suku bunga ke bank ini belum bisa dibaca.';
+  if(dir === 'naik'){
+    if(t === 'tinggi') return 'Suku bunga sedang naik. CASA tinggi jadi tameng: sebagian besar dananya murah dan bunganya tidak ikut naik, jadi margin relatif terjaga.';
+    if(t === 'rendah') return 'Suku bunga sedang naik. CASA rendah artinya bank banyak bergantung pada deposito yang bunganya ikut naik, jadi margin (NIM) berisiko tertekan.';
+    return 'Suku bunga sedang naik. CASA sedang, jadi biaya dana ikut naik sebagian. Pantau NIM di laporan berikutnya.';
+  }
+  if(dir === 'turun'){
+    if(t === 'rendah') return 'Suku bunga sedang turun. Bank dengan CASA rendah paling diuntungkan karena bunga deposito ikut turun, jadi biaya dananya membaik.';
+    if(t === 'tinggi') return 'Suku bunga sedang turun. Dananya sudah murah, jadi untungnya dari biaya dana tipis, sementara bunga kredit bisa ikut turun.';
+    return 'Suku bunga sedang turun. Biaya dana bank ini ikut membaik sebagian.';
+  }
+  return 'Suku bunga stabil. Yang membedakan antarbank adalah seberapa murah dananya: makin tinggi CASA, makin murah biaya dananya.';
+}
+function bankFieldTag(b, k){
+  const tags = [];
+  if(b.asOf && b.asOf[k]) tags.push('per ' + fundQuarterLabel(b.asOf[k]));
+  if(b.calc && b.calc.includes(k)) tags.push('dihitung');
+  return tags.length ? ' <span style="color:var(--text-muted); font-size:10px;">(' + tags.join(', ') + ')</span>' : '';
+}
+const BANK_PTS = {
+  casa: (x) => fundScoreMetric(x, [[v=>v>=60,2],[v=>v>=45,1]]),
+  car:  (x) => fundScoreMetric(x, [[v=>v>=18,2],[v=>v>=14,1]]),
+  npl:  (x) => fundScoreMetric(x, [[v=>v<=2.5,2],[v=>v<=4,1]]),
+  ldr:  (x) => fundScoreMetric(x, [[v=>v>=78&&v<=92,2],[v=>v>=70&&v<=100,1]])
+};
+const BANK_CASA_EXPLAIN = 'CASA adalah porsi dana nasabah yang disimpan di giro dan tabungan, dibanding total dana pihak ketiga (giro + tabungan + deposito). Giro dan tabungan bunganya kecil, deposito bunganya besar. Jadi makin tinggi CASA, makin murah "bahan baku" uang yang dipinjamkan bank, dan makin tebal margin bunganya. Patokan di aplikasi ini: ≥60% bagus, 45–60% sedang, di bawah 45% mahal.';
+
 let fundHistoryCache = [];
 let fundManualCache = [];
 let unsubscribeFundHistory = null;
@@ -2677,8 +2753,8 @@ function fundMergeManual(ticker, q, warnings, fx){
       sources[date] = 'manual';
     });
     if(m.shares != null && m.shares !== '' && isFinite(m.shares)) row.shares = Number(m.shares) * 1e6;
-    if([m.car, m.npl, m.ldr].some(v => v != null && v !== '')){
-      if(!bankRatios || date > bankRatios.date) bankRatios = { date, car:m.car, npl:m.npl, ldr:m.ldr };
+    if([m.casa, m.car, m.npl, m.ldr].some(v => v != null && v !== '')){
+      if(!bankRatios || date > bankRatios.date) bankRatios = { date, casa:m.casa, car:m.car, npl:m.npl, ldr:m.ldr };
     }
   });
   return { sources, bankRatios };
@@ -2799,6 +2875,7 @@ async function fundAnalyze(ticker, kindChoice, onStep){
   // --- Skor per pilar ---
   const G = (v) => fundScoreMetric(v, [[x => x >= 10, 2], [x => x >= -5, 1]]);
   const pillars = [];
+  let bankCtx = null;
   if(kind === 'bank'){
     pillars.push({ name:'Profitabilitas', metrics:[
       { label:'ROE', val:fundPlainPct(roe), pts:fundScoreMetric(roe, [[x=>x>=15,2],[x=>x>=10,1]]), hint:'bagus ≥15%' }
@@ -2807,15 +2884,35 @@ async function fundAnalyze(ticker, kindChoice, onStep){
       { label:'Pendapatan YoY', val:fundPct(revYoY), pts:fundScoreMetric(revYoY, [[x=>x>=8,2],[x=>x>=-5,1]]), hint:'bagus ≥8%' },
       { label:'Laba bersih YoY', val:niYoY===999?'berbalik untung':fundPct(niYoY), pts:G(niYoY), hint:'bagus ≥10%' }
     ]});
-    const br = bankRatios || {};
-    const num = (v) => (v == null || v === '') ? null : Number(v);
-    const car = num(br.car), npl = num(br.npl), ldr = num(br.ldr);
-    pillars.push({ name:'Kesehatan bank' + (bankRatios ? ` (input ${fundQuarterLabel(bankRatios.date)})` : ''), metrics:[
-      { label:'CAR', val:fundPlainPct(car), pts:fundScoreMetric(car, [[x=>x>=18,2],[x=>x>=14,1]]), hint:'bagus ≥18%' },
-      { label:'NPL gross', val:fundPlainPct(npl), pts:fundScoreMetric(npl, [[x=>x<=2.5,2],[x=>x<=4,1]]), hint:'bagus ≤2,5%' },
-      { label:'LDR', val:fundPlainPct(ldr), pts:fundScoreMetric(ldr, [[x=>x>=78&&x<=92,2],[x=>x>=70&&x<=100,1]]), hint:'ideal 78–92%' }
+    // Rasio bank: data bawaan dulu, lalu input manual menimpa kalau periodenya sama atau lebih baru
+    const num = (v) => (v == null || v === '' || !isFinite(Number(v))) ? null : Number(v);
+    const builtin = BANK_DATA.banks[ticker] || null;
+    const ratios = { casa:null, car:null, npl:null, ldr:null };
+    const fromManual = {};
+    if(builtin) Object.keys(ratios).forEach(k => { ratios[k] = num(builtin[k]); });
+    const manualUsable = bankRatios && (!builtin || bankRatios.date >= BANK_DATA.period);
+    if(manualUsable) Object.keys(ratios).forEach(k => { const v = num(bankRatios[k]); if(v != null){ ratios[k] = v; fromManual[k] = true; } });
+    if(bankRatios && !manualUsable) warnings.push(`Input manual rasio bank ${fundQuarterLabel(bankRatios.date)} lebih lama dari data bawaan ${fundQuarterLabel(BANK_DATA.period)}, jadi yang dipakai data bawaan.`);
+    const nManual = Object.keys(fromManual).length;
+    let ratioSrc = '';
+    if(nManual && builtin) ratioSrc = nManual === 4 ? `input ${fundQuarterLabel(bankRatios.date)}` : `data bawaan ${fundQuarterLabel(BANK_DATA.period)} + input kamu`;
+    else if(nManual) ratioSrc = `input ${fundQuarterLabel(bankRatios.date)}`;
+    else if(builtin) ratioSrc = `data bawaan ${fundQuarterLabel(BANK_DATA.period)}`;
+    const tag = (k) => (builtin && !fromManual[k]) ? bankFieldTag(builtin, k).replace(/<[^>]+>/g, '').trim() : '';
+    const syariah = builtin && builtin.syariah;
+    pillars.push({ name:'Kesehatan bank' + (ratioSrc ? ` (${ratioSrc})` : ''), metrics:[
+      { label:'CASA (dana murah)', val:fundPlainPct(ratios.casa) + (tag('casa') ? ' ' + tag('casa') : ''), pts:BANK_PTS.casa(ratios.casa), hint:'bagus ≥60%' },
+      { label:'CAR', val:fundPlainPct(ratios.car) + (tag('car') ? ' ' + tag('car') : ''), pts:BANK_PTS.car(ratios.car), hint:'bagus ≥18%' },
+      { label:syariah ? 'NPF gross' : 'NPL gross', val:fundPlainPct(ratios.npl, 2) + (tag('npl') ? ' ' + tag('npl') : ''), pts:BANK_PTS.npl(ratios.npl), hint:'bagus ≤2,5%' },
+      { label:syariah ? 'FDR' : 'LDR', val:fundPlainPct(ratios.ldr) + (tag('ldr') ? ' ' + tag('ldr') : ''), pts:BANK_PTS.ldr(ratios.ldr), hint:'ideal 78–92%' }
     ]});
-    if(!bankRatios) warnings.push('CAR, NPL, dan LDR belum diinput. Skor bank sementara hanya dari profitabilitas dan pertumbuhan. Isi lewat "Input laporan kuartal".');
+    if(!builtin && !bankRatios) warnings.push(`${ticker} belum ada di data bank bawaan dan CASA, CAR, NPL, LDR belum diinput. Skor bank sementara hanya dari profitabilitas dan pertumbuhan. Isi lewat "Input laporan kuartal".`);
+    const rd = bankRateDir();
+    bankCtx = {
+      builtin, ratios, ratioSrc, kbmi: builtin ? builtin.kbmi : null, note: builtin ? builtin.note : null,
+      rateDir: rd.dir, rateCustom: rd.custom, rateNote: bankRateNote(ratios.casa, rd.dir),
+      carGap: ratios.car != null ? ratios.car - 14 : null
+    };
   } else {
     pillars.push({ name:'Profitabilitas', metrics:[
       { label:'ROE', val:fundPlainPct(roe), pts:fundScoreMetric(roe, [[x=>x>=15,2],[x=>x>=8,1]]), hint:'bagus ≥15%' },
@@ -2927,7 +3024,7 @@ async function fundAnalyze(ticker, kindChoice, onStep){
   const gateOn = gate.length > 0;
   const dataLimited = scored < 5;
   if(dataLimited){
-    warnings.unshift(`Skor baru dihitung dari ${scored} metrik, jadi belum lengkap. ${kind === 'bank' ? 'Isi CAR, NPL, dan LDR' : 'Isi arus kas operasi'} lewat input laporan kuartal supaya penilaiannya utuh.`);
+    warnings.unshift(`Skor baru dihitung dari ${scored} metrik, jadi belum lengkap. ${kind === 'bank' ? 'Isi CASA, CAR, NPL, dan LDR' : 'Isi arus kas operasi'} lewat input laporan kuartal supaya penilaiannya utuh.`);
   }
   if(score < 4 && dataLimited){
     saran = 'Pantau, lengkapi data dulu'; saranCls = 'v-mid';
@@ -2977,8 +3074,83 @@ async function fundAnalyze(ticker, kindChoice, onStep){
     roe, margin, revYoY, niYoY, der, cashQ,
     per, pbv, perMed: median(perHist), pbvMed: median(pbvHist), perPct, pbvPct, valPct, valStatus,
     gate, cycleNote, rsi, high52, prevRec, delta, trend, scored, trendComparable, weeklyTrend, supportLevels, eps, bvps, perHist, pbvHist,
-    saran, saranCls, saranText, allowDca, warnings, fxNote, newReportHint, nextReportLabel, nextReportDue, dataLimited
+    saran, saranCls, saranText, allowDca, warnings, fxNote, newReportHint, nextReportLabel, nextReportDue, dataLimited, bankCtx
   };
+}
+
+// Blok konteks khusus bank: KBMI, arti CASA, arah suku bunga, jarak CAR, catatan
+function bankRenderContext(c){
+  const tier = bankCasaTier(c.ratios.casa);
+  const dirTxt = { naik:'naik', stabil:'stabil', turun:'turun' }[c.rateDir];
+  const rateSrc = c.rateCustom
+    ? 'pilihanmu di perangkat ini'
+    : `data bawaan: BI Rate ${BANK_DATA.biRate.level.toFixed(2).replace('.', ',')}% per ${new Date(BANK_DATA.biRate.date).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}`;
+  const rows = [];
+  if(c.kbmi) rows.push(`<div class="fund-metric"><span>Kelas bank</span><span class="val">${bankKbmiText(c.kbmi)}</span></div>`);
+  if(c.ratios.casa != null) rows.push(`<div class="fund-metric"><span>Dana murah (CASA)</span><span class="val">${fundPlainPct(c.ratios.casa)} &middot; ${tier}</span></div>`);
+  if(c.carGap != null) rows.push(`<div class="fund-metric"><span>Jarak CAR ke patokan 14%</span><span class="val" style="color:${c.carGap >= 6 ? 'var(--green)' : c.carGap >= 3 ? 'var(--amber)' : 'var(--red)'};">${c.carGap >= 0 ? '+' : ''}${c.carGap.toFixed(1)} poin</span></div>`);
+  return `<div class="fund-pillar">
+    <div class="fund-pillar-head"><span>Konteks bank</span><span style="font-weight:400; color:var(--text-muted);">suku bunga ${dirTxt}</span></div>
+    ${rows.join('')}
+    <p class="fund-hint" style="margin:8px 0 4px;"><b>Suku bunga:</b> ${esc(c.rateNote)} <span style="color:var(--text-muted);">(${rateSrc}; ubah di tabel Perbandingan bank)</span></p>
+    ${c.carGap != null ? `<p class="fund-hint" style="margin:4px 0;"><b>CAR:</b> makin jauh di atas batas, makin leluasa bank membagi dividen dan menambah kredit tanpa cari modal baru. Bank besar (KBMI 4) wajib menyimpan buffer modal tambahan, jadi CAR yang tipis lebih terasa. Kalau bank tiba-tiba menerbitkan obligasi perpetual/subordinasi untuk menambah modal, itu tanda CAR-nya mulai mepet.</p>` : ''}
+    ${c.note ? `<p class="fund-hint" style="margin:4px 0;"><b>Catatan:</b> ${esc(c.note)}</p>` : ''}
+    <details style="margin-top:6px;"><summary class="fund-summary" style="font-size:12px;">Apa itu CASA?</summary><p class="fund-hint" style="margin:6px 0 0;">${BANK_CASA_EXPLAIN}</p></details>
+  </div>`;
+}
+
+// Tabel perbandingan bank bawaan + pengaturan arah suku bunga
+function bankRenderCompare(){
+  const box = document.getElementById('bank-compare-box');
+  if(!box) return;
+  const rd = bankRateDir();
+  const cell = (b, k) => {
+    const v = b[k];
+    if(v == null) return '<td style="color:var(--text-muted);">-</td>';
+    const pts = BANK_PTS[k](v);
+    const col = pts === 2 ? 'var(--green)' : pts === 1 ? 'var(--amber)' : 'var(--red)';
+    return `<td style="color:${col};">${v.toLocaleString('id-ID',{maximumFractionDigits:2})}%${bankFieldTag(b, k) ? '*' : ''}</td>`;
+  };
+  const list = Object.entries(BANK_DATA.banks).sort((a,b) => (b[1].casa ?? -1) - (a[1].casa ?? -1));
+  const opt = (v, label) => `<option value="${v}"${(rd.custom ? rd.dir : '') === v ? ' selected' : ''}>${label}</option>`;
+  const defLabel = `Ikut data bawaan (${BANK_DATA.biRate.dir}, BI Rate ${BANK_DATA.biRate.level.toFixed(2).replace('.', ',')}%)`;
+  const footnotes = list.filter(([,b]) => b.asOf || b.calc).map(([t,b]) => {
+    const parts = [];
+    ['casa','car','npl','ldr'].forEach(k => { const tg = bankFieldTag(b, k).replace(/<[^>]+>/g,'').trim(); if(tg) parts.push(k.toUpperCase() + ' ' + tg); });
+    return `${t}: ${parts.join(', ')}`;
+  });
+  box.innerHTML = `
+    <p class="fund-hint" style="margin-top:0;">${BANK_CASA_EXPLAIN}</p>
+    <div class="field"><label>Arah suku bunga BI</label>
+      <select id="bank-rate-dir">${opt('', defLabel)}${opt('naik','Naik')}${opt('stabil','Stabil')}${opt('turun','Turun')}</select>
+    </div>
+    <p class="fund-hint" style="margin:4px 0 10px;">${esc(BANK_DATA.biRate.note)} Pilihan di atas hanya tersimpan di perangkat ini.</p>
+    <div style="overflow-x:auto;">
+      <table class="bank-table">
+        <thead><tr><th>Bank</th><th>KBMI</th><th>CASA</th><th>CAR</th><th>NPL</th><th>LDR</th></tr></thead>
+        <tbody>${list.map(([t,b]) => `<tr><td><button class="bank-pick" data-bank-pick="${t}">${t}</button></td><td>${b.kbmi}</td>${cell(b,'casa')}${cell(b,'car')}${cell(b,'npl')}${cell(b,'ldr')}</tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <p class="fund-hint">Data ${fundQuarterLabel(BANK_DATA.period)}, diperbarui ${new Date(BANK_DATA.updated).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}. Warna: hijau bagus, kuning sedang, merah lemah. BRIS: NPL = NPF, LDR = FDR. Ketuk kode bank untuk analisa lengkap.</p>
+    ${footnotes.length ? `<p class="fund-hint" style="margin-top:0;">* ${footnotes.join(' &middot; ')}</p>` : ''}
+    <p class="fund-hint" style="margin-top:0;">Input manual di "Input laporan kuartal" untuk kuartal yang sama atau lebih baru akan menimpa angka bawaan. Minta Claude "update data bank" tiap laporan kuartal baru keluar.</p>
+  `;
+  document.getElementById('bank-rate-dir').addEventListener('change', (e) => {
+    bankSetRateDir(e.target.value);
+    if(currentFundResult && currentFundResult.bankCtx){
+      const rd2 = bankRateDir();
+      currentFundResult.bankCtx.rateDir = rd2.dir;
+      currentFundResult.bankCtx.rateCustom = rd2.custom;
+      currentFundResult.bankCtx.rateNote = bankRateNote(currentFundResult.bankCtx.ratios.casa, rd2.dir);
+      fundRenderResult(currentFundResult);
+    }
+  });
+  box.querySelectorAll('[data-bank-pick]').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('fund-ticker').value = b.dataset.bankPick;
+    document.getElementById('fund-kind').value = 'auto';
+    document.getElementById('btn-fund-analyze').click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
 }
 
 async function fundFetchCandlesSafe(ticker, interval, range){
@@ -3026,6 +3198,7 @@ function fundRenderResult(r){
         </div>`;
       }).join('')}
 
+      ${r.bankCtx ? bankRenderContext(r.bankCtx) : ''}
       ${r.allowDca ? `<button class="btn" id="btn-fund-to-dca" style="margin-top:6px;">Cari zona entry di Timing DCA</button>` : ''}
       <div id="fund-position-box" style="margin-top:14px;"></div>
       ${r.newReportHint ? `<div class="warn">${r.newReportHint}</div>` : ''}
@@ -3110,7 +3283,7 @@ function fundManualFormValues(){
     ccy: document.getElementById('fm-ccy').value,
     unit: document.getElementById('fm-unit').value,
     rev: v('fm-rev'), ni: v('fm-ni'), ocf: v('fm-ocf'), shares: v('fm-shares'),
-    eq: v('fm-eq'), liab: v('fm-liab'), car: v('fm-car'), npl: v('fm-npl'), ldr: v('fm-ldr')
+    eq: v('fm-eq'), liab: v('fm-liab'), casa: v('fm-casa'), car: v('fm-car'), npl: v('fm-npl'), ldr: v('fm-ldr')
   };
 }
 
@@ -3121,9 +3294,9 @@ document.getElementById('btn-fm-save').addEventListener('click', async () => {
   const errors = [];
   if(!m.ticker) errors.push('Ticker harus diisi.');
   if(!m.year || m.year < 2000 || m.year > 2100) errors.push('Tahun harus diisi dengan benar.');
-  const filled = ['rev','ni','ocf','eq','liab','car','npl','ldr'].filter(k => m[k] != null);
+  const filled = ['rev','ni','ocf','eq','liab','casa','car','npl','ldr'].filter(k => m[k] != null);
   if(filled.length === 0) errors.push('Isi minimal satu angka.');
-  if(['rev','ni','ocf','eq','liab','shares','car','npl','ldr'].some(k => m[k] != null && !isFinite(m[k]))) errors.push('Ada angka yang tidak valid.');
+  if(['rev','ni','ocf','eq','liab','shares','casa','car','npl','ldr'].some(k => m[k] != null && !isFinite(m[k]))) errors.push('Ada angka yang tidak valid.');
   if(errors.length){ errBox.innerHTML = '<div class="err">' + errors.join('<br>') + '</div>'; return; }
   const btn = document.getElementById('btn-fm-save');
   btn.disabled = true;
@@ -3152,6 +3325,7 @@ function fundRenderManualList(){
     const parts = [];
     if(m.ni != null) parts.push(`Laba ${fmtNum(m.ni)}${u}`);
     if(m.rev != null) parts.push(`Pendapatan ${fmtNum(m.rev)}${u}`);
+    if(m.casa != null) parts.push(`CASA ${m.casa}%`);
     if(m.car != null) parts.push(`CAR ${m.car}%`);
     if(m.npl != null) parts.push(`NPL ${m.npl}%`);
     return `<div class="j-entry">
@@ -3169,7 +3343,7 @@ function fundRenderManualList(){
     const set = (id, v) => document.getElementById(id).value = (v == null ? '' : v);
     set('fm-ticker', m.ticker); set('fm-q', m.q); set('fm-year', m.year); set('fm-ccy', m.ccy || 'IDR'); set('fm-unit', m.unit || 'miliar');
     set('fm-rev', m.rev); set('fm-ni', m.ni); set('fm-ocf', m.ocf); set('fm-shares', m.shares);
-    set('fm-eq', m.eq); set('fm-liab', m.liab); set('fm-car', m.car); set('fm-npl', m.npl); set('fm-ldr', m.ldr);
+    set('fm-eq', m.eq); set('fm-liab', m.liab); set('fm-casa', m.casa); set('fm-car', m.car); set('fm-npl', m.npl); set('fm-ldr', m.ldr);
     document.getElementById('fm-ticker').scrollIntoView({ behavior:'smooth', block:'center' });
   }));
   box.querySelectorAll('[data-fm-del]').forEach(b => b.addEventListener('click', async () => {
@@ -3183,7 +3357,7 @@ function fundRenderManualList(){
 // Daftar syarat yang harus berubah supaya saran berganti
 function fundWaitingFor(r, a){
   const w = [];
-  if((r.scored ?? 99) < 5) w.push(r.kind === 'bank' ? 'Input CAR, NPL, dan LDR lewat input laporan kuartal' : 'Input arus kas operasi lewat input laporan kuartal');
+  if((r.scored ?? 99) < 5) w.push(r.kind === 'bank' ? 'Input CASA, CAR, NPL, dan LDR lewat input laporan kuartal' : 'Input arus kas operasi lewat input laporan kuartal');
   if(r.trend === 'memburuk' && r.trendComparable) w.push('Skor berhenti turun di laporan berikutnya');
   else if(r.score < 6) w.push(`Skor naik ke 6 atau lebih${r.nextReportLabel ? ' di laporan ' + r.nextReportLabel : ''}`);
   if(r.weeklyTrend === 'bearish') w.push('Weekly berbalik naik (EMA20 di atas EMA50)');
@@ -3807,6 +3981,7 @@ function initFirebase(){
   auth.onAuthStateChanged(handleAuthState);
 }
 
+bankRenderCompare();
 if(new URLSearchParams(location.search).has('demo')){
   enterDemo();
 } else {

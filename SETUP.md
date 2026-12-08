@@ -20,6 +20,8 @@ Semua data pengguna tersimpan di bawah `users/{uid}/`:
 | `fund_history`, `fund_manual`, `fund_positions` | Cek Fundamental |
 | `meta/sizing`, `meta/aturanKeuangan` | Batas Posisi, Aturan Keuangan |
 
+Data rasio bank (CASA, CAR, NPL, LDR, KBMI) untuk 11 bank likuid dan arah BI Rate disimpan langsung di `index.html` sebagai konstanta `BANK_DATA`, diperbarui tiap kuartal. Tidak ada koleksi Firestore baru untuk ini. Pilihan arah suku bunga yang diubah pengguna hanya disimpan di `localStorage` perangkat itu.
+
 ## Keamanan
 
 - **Firestore rules** ada di [`firestore.rules`](firestore.rules). Setiap pengguna hanya bisa membaca dan menulis `users/{uid}` miliknya sendiri (dicek lewat UID login). Koleksi yang tidak terdaftar dan akses tanpa login otomatis ditolak.
