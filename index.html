@@ -3758,19 +3758,41 @@ function fundRenderPosition(){
   });
 }
 
+// Render riwayat dengan pengaman: kalau ada error, tampilkan pesannya di layar (bukan kosong)
+function fundRenderHistorySafe(){
+  try{ fundRenderHistory(); }
+  catch(e){
+    console.error('fundRenderHistory', e);
+    const box = document.getElementById('fund-history-list');
+    if(box) box.innerHTML = '<div class="err">Gagal menampilkan riwayat: ' + esc(e && e.message || String(e)) + '</div>';
+  }
+}
+let fundHistoryLoadTimer = null;
 function subscribeFund(){
+  const histBox = document.getElementById('fund-history-list');
+  let historyArrived = false;
+  if(histBox) histBox.innerHTML = '<div class="empty">Memuat riwayat…</div>';
+  clearTimeout(fundHistoryLoadTimer);
+  fundHistoryLoadTimer = setTimeout(() => {
+    if(historyArrived || !histBox) return;
+    histBox.innerHTML = '<div class="err">Riwayat belum termuat setelah 15 detik. Koneksi ke database lambat atau terhalang. Coba muat ulang halaman. Kalau tetap kosong, matikan sementara VPN, iCloud Private Relay, atau pemblokir iklan/konten di browser ini.</div>';
+  }, 15000);
   if(unsubscribeFundPositions) unsubscribeFundPositions();
   unsubscribeFundPositions = fundPositionsRef().onSnapshot(snap => {
     fundPositionsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    fundRenderPosition();
-    fundRenderHistory();
+    try{ fundRenderPosition(); }catch(e){ console.error('fundRenderPosition', e); }
+    if(historyArrived) fundRenderHistorySafe();
   }, err => console.error('fund_positions', err));
   if(unsubscribeFundHistory) unsubscribeFundHistory();
   if(unsubscribeFundManual) unsubscribeFundManual();
   unsubscribeFundHistory = fundHistoryRef().onSnapshot(snap => {
+    historyArrived = true;
+    clearTimeout(fundHistoryLoadTimer);
     fundHistoryCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    fundRenderHistory();
+    fundRenderHistorySafe();
   }, err => {
+    historyArrived = true;
+    clearTimeout(fundHistoryLoadTimer);
     document.getElementById('fund-history-list').innerHTML = '<div class="err">Gagal memuat riwayat: ' + esc(err.message) + '</div>';
   });
   unsubscribeFundManual = fundManualRef().onSnapshot(snap => {
@@ -3974,6 +3996,8 @@ function initFirebase(){
   firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
   db = firebase.firestore();
+  // Safari/iOS kadang memblokir koneksi streaming Firestore; biarkan SDK pindah ke long-polling otomatis
+  try{ db.settings({ experimentalAutoDetectLongPolling: true }); }catch(e){}
   radarApp = firebase.initializeApp(radarFirebaseConfig, 'radarApp');
   radarAuth = radarApp.auth();
   radarDb = radarApp.firestore();
