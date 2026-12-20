@@ -2706,11 +2706,22 @@ async function fundFetchJson(yahooUrl){
 const FUND_Q_TYPES = {
   revenue:'quarterlyTotalRevenue', niCommon:'quarterlyNetIncomeCommonStockholders', ni:'quarterlyNetIncome',
   equity:'quarterlyStockholdersEquity', liab:'quarterlyTotalLiabilitiesNetMinorityInterest',
-  ocf:'quarterlyOperatingCashFlow', shares:'quarterlyOrdinarySharesNumber'
+  ocf:'quarterlyOperatingCashFlow', shares:'quarterlyOrdinarySharesNumber',
+  // Cadangan: Yahoo sering kosong di TotalRevenue/OperatingCashFlow untuk saham IDX, tapi punya versi ini
+  revOp:'quarterlyOperatingRevenue', ocfAlt:'quarterlyCashFlowFromContinuingOperatingActivities'
 };
 const FUND_A_TYPES = {
-  revenue:'annualTotalRevenue', ni:'annualNetIncomeCommonStockholders', equity:'annualStockholdersEquity', shares:'annualOrdinarySharesNumber'
+  revenue:'annualTotalRevenue', ni:'annualNetIncomeCommonStockholders', equity:'annualStockholdersEquity', shares:'annualOrdinarySharesNumber',
+  revOp:'annualOperatingRevenue'
 };
+function fundApplyFallbacks(map){
+  Object.values(map).forEach(x => {
+    if(x.revenue == null && x.revOp != null) x.revenue = x.revOp;
+    if(x.ocf == null && x.ocfAlt != null) x.ocf = x.ocfAlt;
+    delete x.revOp; delete x.ocfAlt;
+  });
+  return map;
+}
 
 async function fundFetchStatements(ticker){
   const types = [...Object.values(FUND_Q_TYPES), ...Object.values(FUND_A_TYPES)];
@@ -2742,7 +2753,8 @@ async function fundFetchStatements(ticker){
   };
   const q = toMap(FUND_Q_TYPES);
   Object.values(q).forEach(x => { if(x.niCommon != null) x.ni = x.niCommon; delete x.niCommon; });
-  const a = toMap(FUND_A_TYPES);
+  fundApplyFallbacks(q);
+  const a = fundApplyFallbacks(toMap(FUND_A_TYPES));
   return { q, a, ccy: ccy || 'IDR' };
 }
 
@@ -2880,7 +2892,7 @@ async function fundAnalyze(ticker, kindChoice, onStep){
   const margin = (ttmNI != null && ttmRev > 0) ? ttmNI/ttmRev*100 : null;
   const growth = (now, then) => {
     if(now == null || then == null) return null;
-    if(then <= 0) return now > 0 ? 999 : null; // berbalik untung
+    if(then <= 0) return now > 0 ? 999 : -999; // 999 = berbalik untung, -999 = masih rugi
     return (now/then - 1)*100;
   };
   let revYoY = growth(latest.revenue, yearAgo?.revenue);
@@ -2904,7 +2916,7 @@ async function fundAnalyze(ticker, kindChoice, onStep){
     ]});
     pillars.push({ name:'Pertumbuhan', metrics:[
       { label:'Pendapatan YoY', val:fundPct(revYoY), pts:fundScoreMetric(revYoY, [[x=>x>=8,2],[x=>x>=-5,1]]), hint:'bagus ≥8%' },
-      { label:'Laba bersih YoY', val:niYoY===999?'berbalik untung':fundPct(niYoY), pts:G(niYoY), hint:'bagus ≥10%' }
+      { label:'Laba bersih YoY', val:niYoY===999?'berbalik untung':niYoY===-999?'masih rugi':fundPct(niYoY), pts:G(niYoY), hint:'bagus ≥10%' }
     ]});
     // Rasio bank: data bawaan dulu, lalu input manual menimpa kalau periodenya sama atau lebih baru
     const num = (v) => (v == null || v === '' || !isFinite(Number(v))) ? null : Number(v);
@@ -2942,7 +2954,7 @@ async function fundAnalyze(ticker, kindChoice, onStep){
     ]});
     pillars.push({ name:'Pertumbuhan', metrics:[
       { label:'Pendapatan YoY', val:fundPct(revYoY), pts:fundScoreMetric(revYoY, [[x=>x>=8,2],[x=>x>=-5,1]]), hint:'bagus ≥8%' },
-      { label:'Laba bersih YoY', val:niYoY===999?'berbalik untung':fundPct(niYoY), pts:G(niYoY), hint:'bagus ≥10%' }
+      { label:'Laba bersih YoY', val:niYoY===999?'berbalik untung':niYoY===-999?'masih rugi':fundPct(niYoY), pts:G(niYoY), hint:'bagus ≥10%' }
     ]});
     pillars.push({ name:'Kesehatan neraca', metrics:[
       { label:'DER (liabilitas/ekuitas)', val:fundX(der,2), pts:fundScoreMetric(der, [[x=>x<=1,2],[x=>x<=2,1]]), hint:'bagus ≤1x' }
@@ -3045,8 +3057,10 @@ async function fundAnalyze(ticker, kindChoice, onStep){
   let saran, saranCls, saranText, allowDca = false;
   const gateOn = gate.length > 0;
   const dataLimited = scored < 5;
+  const missingLabels = [];
+  pillars.forEach(p => p.metrics.forEach(m => { if(m.pts == null) missingLabels.push(m.label); }));
   if(dataLimited){
-    warnings.unshift(`Skor baru dihitung dari ${scored} metrik, jadi belum lengkap. ${kind === 'bank' ? 'Isi CASA, CAR, NPL, dan LDR' : 'Isi arus kas operasi'} lewat input laporan kuartal supaya penilaiannya utuh.`);
+    warnings.unshift(`Skor baru dihitung dari ${scored} metrik, jadi belum lengkap. Yang belum bisa dihitung: ${missingLabels.join(', ')}. Isi angkanya (pendapatan, laba, arus kas operasi${kind === 'bank' ? ', atau CASA/CAR/NPL/LDR' : ''}) lewat input laporan kuartal supaya penilaiannya utuh.`);
   }
   if(score < 4 && dataLimited){
     saran = 'Pantau, lengkapi data dulu'; saranCls = 'v-mid';
@@ -3580,10 +3594,11 @@ function fundPositionAnalysis(r, pos){
   const pctNow = (multNow != null && hist && hist.length >= 26) ? fundPercentile(hist, multNow) : null;
 
   // Kenapa harganya turun / naik?
-  const weakening = r.score < 4 || (r.trend === 'memburuk' && r.trendComparable) || (r.niYoY != null && r.niYoY !== 999 && r.niYoY <= -15);
+  const niDrop = r.niYoY != null && r.niYoY !== 999 && r.niYoY !== -999 && r.niYoY <= -15;
+  const weakening = r.score < 4 || (r.trend === 'memburuk' && r.trendComparable) || niDrop || r.niYoY === -999;
   let diagnosis;
   if(plPct >= 0) diagnosis = `Posisi sedang untung ${plPct.toFixed(1)}%. Menambah di sini berarti menaikkan harga rata-rata, jadi syarat valuasi dan anti-pucuk berlaku penuh.`;
-  else if(weakening) diagnosis = `Harga turun dan bisnisnya ikut melemah (skor ${r.score.toFixed(1)}${r.trend === 'memburuk' ? ', tren memburuk' : ''}${r.niYoY != null && r.niYoY !== 999 && r.niYoY <= -15 ? `, laba turun ${Math.abs(r.niYoY).toFixed(0)}% YoY` : ''}). Kemungkinan pasar sedang menilai ulang fundamentalnya, bukan sekadar harga yang murah.`;
+  else if(weakening) diagnosis = `Harga turun dan bisnisnya ikut melemah (skor ${r.score.toFixed(1)}${r.trend === 'memburuk' ? ', tren memburuk' : ''}${niDrop ? `, laba turun ${Math.abs(r.niYoY).toFixed(0)}% YoY` : ''}${r.niYoY === -999 ? ', masih rugi' : ''}). Kemungkinan pasar sedang menilai ulang fundamentalnya, bukan sekadar harga yang murah.`;
   else if(r.score >= 6) diagnosis = `Harga turun ${Math.abs(plPct).toFixed(1)}% sementara bisnisnya masih baik (skor ${r.score.toFixed(1)}). Yang turun lebih ke harganya daripada kualitas bisnisnya.`;
   else diagnosis = `Harga turun ${Math.abs(plPct).toFixed(1)}% dan kualitas bisnisnya sedang-sedang saja (skor ${r.score.toFixed(1)}). Belum ada bukti kuat bahwa ini sekadar diskon harga.`;
 
