@@ -2708,7 +2708,9 @@ const FUND_Q_TYPES = {
   equity:'quarterlyStockholdersEquity', liab:'quarterlyTotalLiabilitiesNetMinorityInterest',
   ocf:'quarterlyOperatingCashFlow', shares:'quarterlyOrdinarySharesNumber',
   // Cadangan: Yahoo sering kosong di TotalRevenue/OperatingCashFlow untuk saham IDX, tapi punya versi ini
-  revOp:'quarterlyOperatingRevenue', ocfAlt:'quarterlyCashFlowFromContinuingOperatingActivities'
+  revOp:'quarterlyOperatingRevenue', ocfAlt:'quarterlyCashFlowFromContinuingOperatingActivities',
+  // Arus kas operasi = free cash flow - capex (capex dicatat negatif oleh Yahoo)
+  fcf:'quarterlyFreeCashFlow', capex:'quarterlyCapitalExpenditure'
 };
 const FUND_A_TYPES = {
   revenue:'annualTotalRevenue', ni:'annualNetIncomeCommonStockholders', equity:'annualStockholdersEquity', shares:'annualOrdinarySharesNumber',
@@ -2718,7 +2720,8 @@ function fundApplyFallbacks(map){
   Object.values(map).forEach(x => {
     if(x.revenue == null && x.revOp != null) x.revenue = x.revOp;
     if(x.ocf == null && x.ocfAlt != null) x.ocf = x.ocfAlt;
-    delete x.revOp; delete x.ocfAlt;
+    if(x.ocf == null && x.fcf != null && x.capex != null){ x.ocf = x.fcf - x.capex; x._ocfDerived = true; }
+    delete x.revOp; delete x.ocfAlt; delete x.fcf; delete x.capex;
   });
   return map;
 }
@@ -2784,6 +2787,7 @@ function fundMergeManual(ticker, q, warnings, fx){
         if(diff > 5) warnings.push(`${fundQuarterLabel(date)} ${({revenue:'pendapatan',ni:'laba bersih',ocf:'arus kas operasi',equity:'ekuitas',liab:'liabilitas'})[f]}: input kamu beda ${diff.toFixed(0)}% dari data Yahoo. Cek lagi salah ketik atau satuan.`);
       }
       row[f] = val;
+      if(f === 'ocf') delete row._ocfDerived;
       sources[date] = 'manual';
     });
     if(m.shares != null && m.shares !== '' && isFinite(m.shares)) row.shares = Number(m.shares) * 1e6;
@@ -2878,6 +2882,7 @@ async function fundAnalyze(ticker, kindChoice, onStep){
   const latestAnnual = annualSorted[annualSorted.length-1];
   let ttmNI = sum4('ni'), ttmRev = sum4('revenue');
   const ttmOCF = sum4('ocf');
+  if(ttmOCF != null && last4.some(r => r._ocfDerived)) warnings.push('Arus kas operasi tidak tersedia langsung di Yahoo, jadi dihitung dari free cash flow + belanja modal (capex). Kalau mau angka persis dari laporan, isi lewat input laporan kuartal.');
   let ttmBasis = 'TTM 4 kuartal';
   if(ttmNI == null && latestAnnual?.ni != null){ ttmNI = latestAnnual.ni; ttmRev = latestAnnual.revenue ?? null; ttmBasis = 'tahunan ' + latestAnnual.date.slice(0,4); }
 
@@ -2962,7 +2967,8 @@ async function fundAnalyze(ticker, kindChoice, onStep){
     pillars.push({ name:'Kualitas laba', metrics:[
       { label:'Arus kas operasi / laba', val:fundX(cashQ,2), pts:fundScoreMetric(cashQ, [[x=>x>=0.8,2],[x=>x>=0.5,1]]), hint:'bagus ≥0,8x' }
     ]});
-    if(cashQ == null) warnings.push('Arus kas operasi tidak tersedia di Yahoo untuk emiten ini, jadi pilar kualitas laba belum dinilai. Isi arus kas operasi 4 kuartal terakhir lewat input manual untuk melengkapi.');
+    if(cashQ == null && ttmOCF != null && !(ttmNI > 0)) warnings.push('Perusahaan sedang rugi, jadi rasio arus kas operasi terhadap laba tidak bisa dihitung.');
+    else if(cashQ == null) warnings.push('Arus kas operasi 4 kuartal terakhir tidak lengkap di Yahoo untuk emiten ini, jadi pilar kualitas laba belum dinilai. Isi arus kas operasi lewat input laporan kuartal untuk melengkapi.');
   }
   let earned = 0, maxPts = 0, scored = 0;
   pillars.forEach(p => p.metrics.forEach(m => { if(m.pts != null){ earned += m.pts; maxPts += 2; scored++; } }));
