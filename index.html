@@ -215,12 +215,12 @@
         </div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Zona entry bawah (Rp)</label><input type="number" id="rn-zona-bawah" placeholder="6195" inputmode="numeric"></div>
-        <div class="field"><label>Zona entry atas (Rp)</label><input type="number" id="rn-zona-atas" placeholder="6246" inputmode="numeric"></div>
+        <div class="field"><label>Zona entry bawah (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="rn-zona-bawah" placeholder="6195"></div>
+        <div class="field"><label>Zona entry atas (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="rn-zona-atas" placeholder="6246"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Stop loss rencana (Rp)</label><input type="number" id="rn-sl" placeholder="6144" inputmode="numeric"></div>
-        <div class="field"><label>Take profit rencana (Rp)</label><input type="number" id="rn-tp" placeholder="6463" inputmode="numeric"></div>
+        <div class="field"><label>Stop loss rencana (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="rn-sl" placeholder="6144"></div>
+        <div class="field"><label>Take profit rencana (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="rn-tp" placeholder="6463"></div>
       </div>
       <div class="field" style="margin-bottom:12px;"><label>Alasan analisa</label><input type="text" id="rn-alasan" placeholder="cth. Fib 0.5-0.618, regression channel lower band"></div>
       <div class="field" style="margin-bottom:14px;"><label>Syarat konfirmasi (pisahkan pakai koma)</label><input type="text" id="rn-syarat" placeholder="cth. candle reversal, volume naik, RSI keluar oversold"></div>
@@ -256,15 +256,15 @@
         </div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Modal (Rp)</label><input type="number" id="in-modal" placeholder="10000000" inputmode="numeric"></div>
-        <div class="field"><label>Entry (Rp)</label><input type="number" id="in-entry" placeholder="1540" inputmode="numeric"></div>
+        <div class="field"><label>Modal (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="in-modal" placeholder="10000000"></div>
+        <div class="field"><label>Entry (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="in-entry" placeholder="1540"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Stop loss (Rp)</label><input type="number" id="in-sl" placeholder="1450" inputmode="numeric"></div>
-        <div class="field"><label>Take profit (Rp)</label><input type="number" id="in-tp" placeholder="1675" inputmode="numeric"></div>
+        <div class="field"><label>Stop loss (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="in-sl" placeholder="1450"></div>
+        <div class="field"><label>Take profit (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="in-tp" placeholder="1675"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Risiko (%)</label><input type="number" id="in-risk" placeholder="1" step="0.1" inputmode="decimal"></div>
+        <div class="field"><label>Risiko (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="in-risk" placeholder="1" step="0.1"></div>
         <div class="field"></div>
       </div>
       <div id="sizing-hint" style="font-size:12px; color:var(--text-muted); margin-bottom:12px;"></div>
@@ -307,17 +307,17 @@
       <p class="card-title">Parameter saham & asumsi</p>
       <div class="field-row">
         <div class="field"><label>Ticker</label><input type="text" id="dv-ticker" value="ELSA" style="text-transform:uppercase;"></div>
-        <div class="field"><label>Harga beli (Rp)</label><input type="number" id="dv-price" value="640" inputmode="numeric"></div>
+        <div class="field"><label>Harga beli (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="dv-price" value="640"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Modal investasi (Rp)</label><input type="number" id="dv-modal" value="50000000" inputmode="numeric"></div>
-        <div class="field"><label>EPS dasar (Rp/saham)</label><input type="number" id="dv-eps" value="98.26" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label>Modal investasi (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="dv-modal" value="50000000"></div>
+        <div class="field"><label>EPS dasar (Rp/saham)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="dv-eps" value="98.26" step="0.01"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Payout ratio (%)</label><input type="number" id="dv-payout" value="45" step="1" inputmode="decimal"></div>
-        <div class="field"><label>Growth EPS/tahun (%)</label><input type="number" id="dv-growth" value="8" step="1" inputmode="decimal"></div>
+        <div class="field"><label>Payout ratio (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="dv-payout" value="45" step="1"></div>
+        <div class="field"><label>Growth EPS/tahun (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="dv-growth" value="8" step="1"></div>
       </div>
-      <div class="field" style="margin-bottom:12px;"><label>Jangka waktu (tahun)</label><input type="number" id="dv-years" value="5" min="1" max="20" inputmode="numeric"></div>
+      <div class="field" style="margin-bottom:12px;"><label>Jangka waktu (tahun)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="dv-years" value="5" min="1" max="20"></div>
       <button class="btn" id="btn-div-calc">Hitung proyeksi dividen</button>
       <div id="dv-err-box"></div>
     </div>
@@ -364,7 +364,7 @@
           <div class="field"><label>Periode</label>
             <div style="display:flex; gap:6px;">
               <select id="fm-q"><option value="1">Q1</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4</option></select>
-              <input type="number" id="fm-year" inputmode="numeric" placeholder="2026">
+              <input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-year" placeholder="2026">
             </div>
           </div>
         </div>
@@ -377,23 +377,23 @@
           </div>
         </div>
         <div class="field-row">
-          <div class="field"><label>Pendapatan</label><input type="number" id="fm-rev" step="any" inputmode="decimal"></div>
-          <div class="field"><label>Laba bersih (atribusi)</label><input type="number" id="fm-ni" step="any" inputmode="decimal"></div>
+          <div class="field"><label>Pendapatan</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-rev" step="any"></div>
+          <div class="field"><label>Laba bersih (atribusi)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-ni" step="any"></div>
         </div>
         <div class="field-row">
-          <div class="field"><label>Arus kas operasi</label><input type="number" id="fm-ocf" step="any" inputmode="decimal"></div>
-          <div class="field"><label>Jumlah saham (juta lembar)</label><input type="number" id="fm-shares" step="any" inputmode="decimal" placeholder="opsional"></div>
+          <div class="field"><label>Arus kas operasi</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-ocf" step="any"></div>
+          <div class="field"><label>Jumlah saham (juta lembar)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-shares" step="any" placeholder="opsional"></div>
         </div>
         <div class="field-row">
-          <div class="field"><label>Total ekuitas</label><input type="number" id="fm-eq" step="any" inputmode="decimal"></div>
-          <div class="field"><label>Total liabilitas</label><input type="number" id="fm-liab" step="any" inputmode="decimal"></div>
+          <div class="field"><label>Total ekuitas</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-eq" step="any"></div>
+          <div class="field"><label>Total liabilitas</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-liab" step="any"></div>
         </div>
         <p class="fund-hint" style="margin-top:4px;">Khusus bank (dalam %). Untuk 11 bank di tabel perbandingan sudah ada data bawaan, isi hanya kalau mau menimpa:</p>
         <div class="field-row" style="grid-template-columns:1fr 1fr;">
-          <div class="field"><label>CASA</label><input type="number" id="fm-casa" step="any" inputmode="decimal"></div>
-          <div class="field"><label>CAR</label><input type="number" id="fm-car" step="any" inputmode="decimal"></div>
-          <div class="field"><label>NPL gross</label><input type="number" id="fm-npl" step="any" inputmode="decimal"></div>
-          <div class="field"><label>LDR</label><input type="number" id="fm-ldr" step="any" inputmode="decimal"></div>
+          <div class="field"><label>CASA</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-casa" step="any"></div>
+          <div class="field"><label>CAR</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-car" step="any"></div>
+          <div class="field"><label>NPL gross</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-npl" step="any"></div>
+          <div class="field"><label>LDR</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fm-ldr" step="any"></div>
         </div>
         <div id="fm-err-box"></div>
         <button class="btn" id="btn-fm-save">Simpan laporan kuartal</button>
@@ -431,14 +431,14 @@
   <div class="panel" id="panel-sizing">
     <div class="card">
       <p class="card-title">Modal aktif & batas per kategori</p>
-      <div class="field" style="margin-bottom:12px;"><label>Total modal aktif di market (Rp)</label><input type="number" id="sz-total-modal" placeholder="50000000" inputmode="numeric"></div>
+      <div class="field" style="margin-bottom:12px;"><label>Total modal aktif di market (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="sz-total-modal" placeholder="50000000"></div>
       <div class="field-row">
-        <div class="field"><label>Maks. Blue Chip (%)</label><input type="number" id="sz-limit-blue" step="0.5" inputmode="decimal"></div>
-        <div class="field"><label>Maks. Menengah/Wajar (%)</label><input type="number" id="sz-limit-menengah" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label>Maks. Blue Chip (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="sz-limit-blue" step="0.5"></div>
+        <div class="field"><label>Maks. Menengah/Wajar (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="sz-limit-menengah" step="0.5"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Maks. Komoditas/Siklikal (%)</label><input type="number" id="sz-limit-komoditas" step="0.5" inputmode="decimal"></div>
-        <div class="field"><label>Maks. Spekulatif (%)</label><input type="number" id="sz-limit-spekulatif" step="0.5" inputmode="decimal"></div>
+        <div class="field"><label>Maks. Komoditas/Siklikal (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="sz-limit-komoditas" step="0.5"></div>
+        <div class="field"><label>Maks. Spekulatif (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="sz-limit-spekulatif" step="0.5"></div>
       </div>
       <button class="btn" id="btn-save-sizing">Simpan pengaturan</button>
       <div id="sz-save-msg" style="font-size:12px; color:var(--green); margin-top:8px;"></div>
@@ -460,7 +460,7 @@
             <option value="spekulatif">Spekulatif</option>
           </select>
         </div>
-        <div class="field"><label>Rencana harga entry (Rp)</label><input type="number" id="sz-check-price" placeholder="1500" inputmode="numeric"></div>
+        <div class="field"><label>Rencana harga entry (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="sz-check-price" placeholder="1500"></div>
       </div>
       <button class="btn secondary" id="btn-check-capacity">Hitung sisa kapasitas</button>
       <div id="sz-check-result"></div>
@@ -471,14 +471,14 @@
     <div class="card">
       <p class="card-title">Data dasar (isi manual)</p>
       <div class="field-row">
-        <div class="field"><label>Gaji bulanan (Rp)</label><input type="number" id="ak-gaji" placeholder="15000000" inputmode="numeric"></div>
-        <div class="field"><label>Pengeluaran bulanan (Rp)</label><input type="number" id="ak-pengeluaran" placeholder="7500000" inputmode="numeric"></div>
+        <div class="field"><label>Gaji bulanan (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="ak-gaji" placeholder="15000000"></div>
+        <div class="field"><label>Pengeluaran bulanan (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="ak-pengeluaran" placeholder="7500000"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>Return investasi/tahun (%)</label><input type="number" id="ak-return" placeholder="12" step="0.1" inputmode="decimal"></div>
-        <div class="field"><label>Umur (tahun)</label><input type="number" id="ak-umur" placeholder="38" inputmode="numeric"></div>
+        <div class="field"><label>Return investasi/tahun (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="ak-return" placeholder="12" step="0.1"></div>
+        <div class="field"><label>Umur (tahun)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="ak-umur" placeholder="38"></div>
       </div>
-      <div class="field" style="margin-bottom:12px;"><label>Modal investasi aktif (Rp)</label><input type="number" id="ak-modal" placeholder="60000000" inputmode="numeric"></div>
+      <div class="field" style="margin-bottom:12px;"><label>Modal investasi aktif (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="ak-modal" placeholder="60000000"></div>
       <button class="btn" id="btn-save-aturan">Simpan & hitung</button>
       <div id="ak-save-msg" style="font-size:12px; color:var(--green); margin-top:8px;"></div>
     </div>
@@ -506,16 +506,16 @@
     <h3>Edit rencana trade</h3>
     <div class="field" style="margin-bottom:10px;"><label>Ticker</label><input type="text" id="edit-ticker"></div>
     <div class="field-row">
-      <div class="field"><label>Entry</label><input type="number" id="edit-entry"></div>
-      <div class="field"><label>SL</label><input type="number" id="edit-sl"></div>
+      <div class="field"><label>Entry</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-entry"></div>
+      <div class="field"><label>SL</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-sl"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>TP</label><input type="number" id="edit-tp"></div>
-      <div class="field"><label>Lot dibeli</label><input type="number" id="edit-lot"></div>
+      <div class="field"><label>TP</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-tp"></div>
+      <div class="field"><label>Lot dibeli</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-lot"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>Modal</label><input type="number" id="edit-modal"></div>
-      <div class="field"><label>Risiko %</label><input type="number" id="edit-risk" step="0.1"></div>
+      <div class="field"><label>Modal</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-modal"></div>
+      <div class="field"><label>Risiko %</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-risk" step="0.1"></div>
     </div>
     <div class="field" style="margin-bottom:14px;"><label>Catatan</label><input type="text" id="edit-notes"></div>
     <button class="btn" id="btn-save-edit">Simpan perubahan</button>
@@ -528,17 +528,17 @@
     <h3>Edit simulasi dividen</h3>
     <div class="field-row">
       <div class="field"><label>Ticker</label><input type="text" id="edit-dv-ticker" style="text-transform:uppercase;"></div>
-      <div class="field"><label>Harga beli (Rp)</label><input type="number" id="edit-dv-price"></div>
+      <div class="field"><label>Harga beli (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-dv-price"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>Modal (Rp)</label><input type="number" id="edit-dv-modal"></div>
-      <div class="field"><label>EPS dasar (Rp)</label><input type="number" id="edit-dv-eps" step="0.01"></div>
+      <div class="field"><label>Modal (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-dv-modal"></div>
+      <div class="field"><label>EPS dasar (Rp)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-dv-eps" step="0.01"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>Payout ratio (%)</label><input type="number" id="edit-dv-payout" step="1"></div>
-      <div class="field"><label>Growth EPS/tahun (%)</label><input type="number" id="edit-dv-growth" step="1"></div>
+      <div class="field"><label>Payout ratio (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-dv-payout" step="1"></div>
+      <div class="field"><label>Growth EPS/tahun (%)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-dv-growth" step="1"></div>
     </div>
-    <div class="field" style="margin-bottom:14px;"><label>Jangka waktu (tahun)</label><input type="number" id="edit-dv-years" min="1" max="20"></div>
+    <div class="field" style="margin-bottom:14px;"><label>Jangka waktu (tahun)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="edit-dv-years" min="1" max="20"></div>
     <div id="edit-dv-err"></div>
     <button class="btn" id="btn-save-edit-div">Simpan perubahan</button>
   </div>
@@ -550,8 +550,8 @@
     <h3>Jual sebagian / tutup posisi</h3>
     <div class="remaining-badge" id="exit-remaining-info"></div>
     <div class="field-row">
-      <div class="field"><label>Lot yang dijual</label><input type="number" id="exit-lot"></div>
-      <div class="field"><label>Harga jual</label><input type="number" id="exit-price"></div>
+      <div class="field"><label>Lot yang dijual</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="exit-lot"></div>
+      <div class="field"><label>Harga jual</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="exit-price"></div>
     </div>
     <div class="field" style="margin-bottom:10px;"><label>Tanggal</label><input type="date" id="exit-date"></div>
     <div class="field" style="margin-bottom:14px;"><label>Catatan (opsional)</label><input type="text" id="exit-note" placeholder="cth. TP1, trailing stop, dll"></div>
@@ -723,6 +723,28 @@ function esc(v){
 // Ticker IDX hanya huruf & angka
 function cleanTicker(v){ return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
+// Input angka: terima koma sebagai desimal (keyboard iPhone/Android berbahasa Indonesia).
+// Field-nya type="text" + inputmode="decimal" karena input type="number" di Safari menolak koma.
+function normalizeNumText(v){
+  let s = String(v).replace(/\s/g, '');
+  if(s.includes(',') && s.includes('.')) s = s.replace(/\./g, '');   // 1.932,5 -> 1932,5
+  s = s.replace(/,/g, '.').replace(/[^0-9.\-]/g, '');
+  const neg = s.startsWith('-');
+  s = s.replace(/-/g, '');
+  const i = s.indexOf('.');
+  if(i !== -1) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, '');
+  return (neg ? '-' : '') + s;
+}
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if(!el || !el.matches || !el.matches('input[data-num]')) return;
+  const before = el.value, after = normalizeNumText(before);
+  if(before === after) return;
+  const pos = el.selectionStart, diff = before.length - after.length;
+  el.value = after;
+  try{ if(pos != null){ const np = Math.max(0, pos - diff); el.setSelectionRange(np, np); } }catch(err){}
+}, true);
+
 function fmtRp(n){ return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
 function fmtNum(n){ return Math.round(n).toLocaleString('id-ID'); }
 
@@ -878,8 +900,8 @@ function renderRadarBasisSelectors(snap){
     <button class="btn secondary" id="btn-apply-radar-basis" style="margin-top:4px;">Hitung & isi ke SL/TP</button>
     <div id="radar-basis-result" style="font-size:12px; margin-top:10px;"></div>
     <div class="field-row" style="margin-top:12px;">
-      <div class="field"><label>Threshold alert Score turun (poin)</label><input type="number" id="alert-score-drop" value="10"></div>
-      <div class="field"><label>Threshold alert Match di bawah</label><input type="number" id="alert-match-below" value="2"></div>
+      <div class="field"><label>Threshold alert Score turun (poin)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="alert-score-drop" value="10"></div>
+      <div class="field"><label>Threshold alert Match di bawah</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="alert-match-below" value="2"></div>
     </div>`;
 
   document.getElementById('sl-basis-type').addEventListener('change', renderSlParams);
@@ -891,17 +913,17 @@ function renderRadarBasisSelectors(snap){
   function renderSlParams(){
     const type = document.getElementById('sl-basis-type').value;
     const p = document.getElementById('sl-basis-params');
-    if(type === 'atr') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Multiplier N (SL = Entry − N×ATR14)</label><input type="number" id="sl-atr-n" placeholder="1.5" step="0.1"></div>`;
+    if(type === 'atr') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Multiplier N (SL = Entry − N×ATR14)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="sl-atr-n" placeholder="1.5" step="0.1"></div>`;
     else if(type === 'support') p.innerHTML = `<div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">SL otomatis pakai Support (15D): <b>${snap.supportLevel!=null?fmtNum(snap.supportLevel):'tidak tersedia'}</b></div>`;
     else p.innerHTML = '';
   }
   function renderTpParams(){
     const type = document.getElementById('tp-basis-type').value;
     const p = document.getElementById('tp-basis-params');
-    if(type === 'atr') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Multiplier N (TP = Entry + N×ATR14)</label><input type="number" id="tp-atr-n" placeholder="1.5" step="0.1"></div>`;
-    else if(type === 'percent') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Persen target (%) — isi manual sesuai baca chart/fibo</label><input type="number" id="tp-pct" placeholder="cth. 3 atau 5" step="0.1"></div>`;
-    else if(type === 'resistance') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Harga resistance (manual)</label><input type="number" id="tp-resistance" placeholder="harga resistance dari chart"></div>`;
-    else if(type === 'rmultiple') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Multiple R (TP = Entry + R×(Entry−SL))</label><input type="number" id="tp-r-multiple" placeholder="cth. 2 atau 3" step="0.1"></div><div style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">Butuh SL udah keisi dulu (dari basis SL di atas, atau ketik manual di field SL).</div>`;
+    if(type === 'atr') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Multiplier N (TP = Entry + N×ATR14)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="tp-atr-n" placeholder="1.5" step="0.1"></div>`;
+    else if(type === 'percent') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Persen target (%) — isi manual sesuai baca chart/fibo</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="tp-pct" placeholder="cth. 3 atau 5" step="0.1"></div>`;
+    else if(type === 'resistance') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Harga resistance (manual)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="tp-resistance" placeholder="harga resistance dari chart"></div>`;
+    else if(type === 'rmultiple') p.innerHTML = `<div class="field" style="margin-bottom:12px;"><label>Multiple R (TP = Entry + R×(Entry−SL))</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="tp-r-multiple" placeholder="cth. 2 atau 3" step="0.1"></div><div style="font-size:11px; color:var(--text-muted); margin-bottom:12px;">Butuh SL udah keisi dulu (dari basis SL di atas, atau ketik manual di field SL).</div>`;
     else p.innerHTML = '';
   }
 }
@@ -3651,8 +3673,8 @@ function fundRenderPosition(){
         <div class="fund-pillar-head"><span>${pos ? 'Edit posisi ' + r.ticker : 'Sudah pegang ' + r.ticker + '?'}</span></div>
         <p class="fund-hint" style="margin:0 0 10px;">Isi posisimu supaya saran di atas memperhitungkan barang yang sudah dipegang: perlu average down atau tidak, dan masih ada ruang alokasi atau tidak.</p>
         <div class="field-row">
-          <div class="field"><label>Jumlah lot</label><input type="number" id="fp-lot" inputmode="numeric" value="${pos ? pos.lot : ''}"></div>
-          <div class="field"><label>Harga rata-rata</label><input type="number" id="fp-avg" step="any" inputmode="decimal" value="${pos ? pos.avgPrice : ''}"></div>
+          <div class="field"><label>Jumlah lot</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fp-lot" value="${pos ? pos.lot : ''}"></div>
+          <div class="field"><label>Harga rata-rata</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fp-avg" step="any" value="${pos ? pos.avgPrice : ''}"></div>
         </div>
         <div class="field" style="margin-bottom:12px;"><label>Kategori (untuk batas alokasi)</label><select id="fp-kat">${katOptions(sel)}</select></div>
         <div id="fp-err"></div>
@@ -3713,8 +3735,8 @@ function fundRenderPosition(){
     <div class="fund-pillar">
       <div class="fund-pillar-head"><span>Simulasi tambah posisi</span></div>
       <div class="field-row" style="margin-bottom:6px;">
-        <div class="field"><label>Tambah (lot)</label><input type="number" id="fp-sim-lot" inputmode="numeric" value="${a.plan[0]?.lot || (a.maxAddLot > 0 ? Math.min(a.maxAddLot, Math.max(1, Math.round(a.lot/2))) : Math.max(1, Math.round(a.lot/2)))}"></div>
-        <div class="field"><label>Di harga</label><input type="number" id="fp-sim-price" step="any" inputmode="decimal" value="${Math.round(a.price)}"></div>
+        <div class="field"><label>Tambah (lot)</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fp-sim-lot" value="${a.plan[0]?.lot || (a.maxAddLot > 0 ? Math.min(a.maxAddLot, Math.max(1, Math.round(a.lot/2))) : Math.max(1, Math.round(a.lot/2)))}"></div>
+        <div class="field"><label>Di harga</label><input type="text" inputmode="decimal" autocomplete="off" data-num id="fp-sim-price" step="any" value="${Math.round(a.price)}"></div>
       </div>
       <div id="fp-sim-out"></div>
     </div>
